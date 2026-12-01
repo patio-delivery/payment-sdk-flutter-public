@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.7.0
+
+- **Web module (`nexus_payments_web/`).** The SDK's logic, without Flutter
+  or widgets, compiled to one JavaScript file (`nexus-payments.js`, ~280 KB)
+  with TypeScript types. A web app (React, Next.js…) draws its own screens
+  and the SDK does the work: `getPaymentMethods` (same rule as the widgets),
+  `generateQr`, `getStatus`, `watchStatus`, `createCashPayment`,
+  `getCashStatus`. Card is never offered on the web. The API key must stay on
+  a server: `baseUrl` points to a route of the web's own backend.
+- **`payment_sdk_core.dart`.** New entry point with the client, models and
+  errors only, with no Flutter import. Flutter apps keep importing
+  `payment_sdk_flutter.dart`, which includes it.
+- **`PaymentMethodInfo.offered`.** The rule for which methods a screen
+  offers, shared by the widgets and the web module. Same behaviour as before.
+- **Card: a POS that closes the sale without answering may have charged.**
+  Dio reports a connection that opened and then closed without an answer as
+  a connection error, the same as one that never opened. On Linux and
+  Android this hid the card for Linkser's POS (0.6.1 did not cover it) and,
+  during a sale, offered to retry a charge that may have gone through. Now
+  only a connection that never opened counts as "not there" / safe to
+  retry; the rest is `outcomeUnknown`.
+- **Releases.** `.github/workflows/release.yml`: pushing a `v*` tag runs the
+  analysis and tests and creates the GitHub Release with `nexus-payments.js`
+  and `nexus-payments.d.ts` as "latest". `ci.yml` checks every push and PR.
+- Logs go through `debugPrint` in Flutter apps as before, and `print` in the
+  web module.
+- `NexusPayments.create()` never throws: with an invalid configuration it
+  returns a client whose calls reject with `{ name: "ConfigError" }` (a throw
+  reached JavaScript wrapped by dart2js, without its name).
+- `generateQr` takes `expiresInMs` on the web, so the provider's QR expires
+  with the screen (without it, `defaultQrExpiration`: 24 h).
+- The web module has its own `analysis_options.yaml` and the root analysis
+  excludes it: `flutter analyze` at the root no longer needs the module's
+  dependencies (it failed on a clean checkout, as in GitHub Actions).
+
 ## 0.6.1
 
 - **Card is no longer hidden on a POS that is there.** In `DIRECT`

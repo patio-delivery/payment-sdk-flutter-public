@@ -1,5 +1,11 @@
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  # Paquete aparte con sus propias dependencias y reglas
+  # (nexus_payments_web/analysis_options.yaml); lo analiza su tool/build.sh.
+  exclude:
+    - nexus_payments_web/**
+
 linter:
   rules:
     - always_declare_return_types

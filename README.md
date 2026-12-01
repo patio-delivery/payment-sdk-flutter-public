@@ -17,6 +17,7 @@ API key. Nexus Payments es la fuente de verdad del estado de cada pago.
 |---|---|
 | **Este README** | De qué trata el SDK: qué incluye, sus versiones y cómo funciona. |
 | **[doc/INTEGRACION.md](doc/INTEGRACION.md)** | Cómo integrarlo en tu proyecto: requisitos, instalación y parámetros de cada versión, con ejemplos. |
+| **[doc/WEB.md](doc/WEB.md)** | El SDK en la web (React, Next.js): cómo funciona y cómo usarlo. |
 | [CHANGELOG.md](CHANGELOG.md) | Qué cambió en cada versión. |
 
 ## Contenido
@@ -45,6 +46,7 @@ API key. Nexus Payments es la fuente de verdad del estado de cada pago.
 | **Pago con tarjeta (POS)** | V2 y V3 pueden ofrecer "Tarjeta" en equipos con un POS Bancard (si tu app lo activa con el código del equipo): el cliente paga en el POS. |
 | **Modelos y errores** | `QrPayment`, `CashPayment`, `CardPayment`, `PaymentStatus`, `PaymentMethodInfo`, `PaymentVersion` y la jerarquía `PaymentSdkException`. |
 | **Widgets sueltos** | `PaymentQrView` (la imagen del QR) y `PaymentStatusView` (ícono y texto de un estado). |
+| **SDK web** (`nexus_payments_web/`) | La lógica del SDK compilada a un archivo JavaScript (`nexus-payments.js`) para webs React o Next.js: tu web dibuja y el SDK cobra. Ver [doc/WEB.md](doc/WEB.md). |
 
 Depende solo de `dio` (HTTP) y `clock` (hora testeable). No usa librerías de
 QR, animación ni estado, así que no impone arquitectura a tu app.
@@ -100,7 +102,8 @@ pueden elegir desde configuración (`'v1'`, `'v2'`, `'v3'` u `'off'`). Con
   comportan igual.
 - **Lo público es poco:** tu app solo importa
   `package:payment_sdk_flutter/payment_sdk_flutter.dart`. Lo interno puede
-  cambiar sin romper apps.
+  cambiar sin romper apps. `payment_sdk_core.dart` es la misma API sin
+  Flutter (cliente, modelos y errores), la que usa el SDK web.
 
 ### 3.2 Vida de un pago QR
 
@@ -185,7 +188,7 @@ dependencies:
   payment_sdk_flutter:
     git:
       url: https://github.com/patio-delivery/payment-sdk-flutter-public.git
-      ref: v0.6.1
+      ref: v0.7.0
 ```
 
 ```dart
@@ -214,6 +217,11 @@ Las pruebas no usan un servidor real ni un POS: las respuestas HTTP se simulan
 con `test/helpers/fake_adapter.dart`. Cubren el núcleo, cada versión,
 `PaymentFlow`, el efectivo, la tarjeta en POS y las vistas en 6 tipos de
 pantalla.
+
+El SDK web se compila con `nexus_payments_web/tool/build.sh`. GitHub Actions
+corre el análisis, los tests y esa compilación en cada cambio (`ci.yml`) y,
+al crear un tag `v0.X.Y`, publica el release con `nexus-payments.js`
+(`release.yml`).
 
 ---
 

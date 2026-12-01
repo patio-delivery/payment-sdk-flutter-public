@@ -62,4 +62,34 @@ void main() {
       terminal.close();
     });
   });
+
+  group('BancardDirectTerminal.charge', () {
+    test('a POS that closes the sale without answering may have charged',
+        () async {
+      // The connection opened, so the sale reached the POS: retrying could
+      // charge twice.
+      final port = await serve((client) => client.destroy());
+      final terminal = BancardDirectTerminal(posIp: '127.0.0.1', posPort: port);
+
+      await expectLater(
+        terminal.charge(amount: 10, orderId: 'A1'),
+        throwsA(isA<CardTerminalException>()
+            .having((e) => e.outcomeUnknown, 'outcomeUnknown', isTrue)),
+      );
+      terminal.close();
+    });
+
+    test('a POS that is not there is safe to retry', () async {
+      final port = await serve((client) => client.destroy());
+      await server.close();
+      final terminal = BancardDirectTerminal(posIp: '127.0.0.1', posPort: port);
+
+      await expectLater(
+        terminal.charge(amount: 10, orderId: 'A1'),
+        throwsA(isA<CardTerminalException>()
+            .having((e) => e.outcomeUnknown, 'outcomeUnknown', isFalse)),
+      );
+      terminal.close();
+    });
+  });
 }

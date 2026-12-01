@@ -239,12 +239,11 @@ class _MethodsFlowState extends State<MethodsFlow> {
     final acceptsCash = widget.onCashPayment != null;
     final hasCard = methods.any((m) => m.isSupported && m.isCard);
     final terminal = hasCard ? await _resolveCardTerminal() : null;
-    final supported = methods
-        .where((m) =>
-            m.isSupported &&
-            (!m.isCash || acceptsCash) &&
-            (!m.isCard || terminal != null))
-        .toList();
+    final supported = PaymentMethodInfo.offered(
+      methods,
+      acceptsCash: acceptsCash,
+      hasCardTerminal: terminal != null,
+    );
     if (widget.autoSelectSingleMethod &&
         supported.length == 1 &&
         supported.single.isQr &&

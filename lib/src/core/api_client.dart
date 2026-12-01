@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import '../log/sdk_log.dart';
 
 import '../config/payment_sdk_config.dart';
 import '../exceptions/payment_sdk_exception.dart';
@@ -121,12 +121,12 @@ class ApiClient {
   /// Logs method, URL and status only: headers carry the API key.
   static final _logger = InterceptorsWrapper(
     onRequest: (options, handler) {
-      debugPrint('[PaymentSdk] --> ${options.method} ${options.uri}');
+      sdkLog('[PaymentSdk] --> ${options.method} ${options.uri}');
       handler.next(options);
     },
     onResponse: (response, handler) {
       final request = response.requestOptions;
-      debugPrint(
+      sdkLog(
         '[PaymentSdk] <-- ${response.statusCode} ${request.method} ${request.uri}',
       );
       handler.next(response);
@@ -134,7 +134,7 @@ class ApiClient {
     onError: (error, handler) {
       final request = error.requestOptions;
       final status = error.response?.statusCode ?? error.type.name;
-      debugPrint('[PaymentSdk] <-- $status ${request.method} ${request.uri}');
+      sdkLog('[PaymentSdk] <-- $status ${request.method} ${request.uri}');
       handler.next(error);
     },
   );

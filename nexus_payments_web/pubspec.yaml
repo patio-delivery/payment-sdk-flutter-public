@@ -1,0 +1,18 @@
+name: nexus_payments_web
+description: >-
+  Módulo WEB del SDK de Nexus Payments: compila la lógica del SDK (sin Flutter
+  ni pantallas) a un archivo JavaScript para que una web (React, Next.js…)
+  la use y dibuje su propia interfaz.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  dio: ^5.9.0
+  payment_sdk_flutter:
+    path: ../
+
+dev_dependencies:
+  lints: ^6.0.0
