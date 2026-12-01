@@ -11,3 +11,8 @@ pubspec.lock
 *.iml
 .vscode/
 .DS_Store
+
+# FVM Version Cache
+.fvm/
+# Playwright MCP (capturas locales)
+.playwright-mcp/

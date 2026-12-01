@@ -51,6 +51,22 @@ class PaymentMethodInfo {
   /// a new backend method never breaks an app on an older SDK.
   bool get isSupported => isQr || isCash || isCard;
 
+  /// The methods a payment screen offers, in the backend's order: the ones
+  /// this SDK can charge, cash only when the app takes it ([acceptsCash]) and
+  /// card only with a POS that answers ([hasCardTerminal]). The same rule on
+  /// the totem widgets and on the web module.
+  static List<PaymentMethodInfo> offered(
+    Iterable<PaymentMethodInfo> methods, {
+    required bool acceptsCash,
+    required bool hasCardTerminal,
+  }) =>
+      methods
+          .where((m) =>
+              m.isSupported &&
+              (!m.isCash || acceptsCash) &&
+              (!m.isCard || hasCardTerminal))
+          .toList();
+
   Map<String, dynamic> toJson() => {
         'code': code,
         'name': name,

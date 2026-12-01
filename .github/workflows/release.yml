@@ -1,0 +1,99 @@
+# Publica una versión al crear su tag (git tag v0.7.0 && git push origin v0.7.0).
+#
+# 1. El tag tiene que coincidir con `version` del pubspec.yaml.
+# 2. Análisis y tests: si algo falla, no se publica nada.
+# 3. Compila el módulo web y crea el GitHub Release con:
+#      nexus-payments.js    el SDK para webs (React, Next.js…)
+#      nexus-payments.d.ts  sus tipos TypeScript
+#    marcado como "latest". Las webs que buscan el release "latest" reciben
+#    esta versión sin cambiar nada. Las apps Flutter siguen usando el tag
+#    (`ref: v0.7.0`).
+#
+# Volver atrás: marcar como "latest" el release anterior en GitHub
+# (gh release edit v0.6.1 --latest).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      # Opcional: con este secreto también se publica en npmjs.com.
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: El tag coincide con el pubspec
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VERSION=$(sed -n 's/^version: *//p' pubspec.yaml | head -1)
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "::error::El tag v$TAG no coincide con version: $VERSION del pubspec.yaml"
+            exit 1
+          fi
+
+      - name: Versión de Flutter
+        id: fvm
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      - name: Módulo web (nexus-payments.js)
+        run: nexus_payments_web/tool/build.sh
+
+      # Las notas salen de la sección de esta versión en CHANGELOG.md.
+      - name: Notas de la versión
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="## $VERSION" '
+            $0 == v {on=1; next}
+            on && /^## / {exit}
+            on {print}
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Versión $VERSION." > notes.md
+
+      - name: Crear el release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            nexus_payments_web/dist/nexus-payments.js \
+            nexus_payments_web/dist/nexus-payments.d.ts \
+            nexus_payments_web/npm/patio-delivery-nexus-payments-"${GITHUB_REF_NAME#v}".tgz \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            --latest
+
+      # El paquete npm (.tgz, lo arma tool/build.sh) ya va en el release: las
+      # webs lo instalan desde su URL sin cuenta de npm. Además, si existe el
+      # secreto NPM_TOKEN (organización patio-delivery en npmjs.com), se
+      # publica en el registro de npm.
+      - uses: actions/setup-node@v4
+        if: env.NPM_TOKEN != ''
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Publicar en npm
+        if: env.NPM_TOKEN != ''
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: cd nexus_payments_web/npm && npm publish --access public

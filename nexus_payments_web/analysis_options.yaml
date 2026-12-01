@@ -1,0 +1,10 @@
+# Reglas del módulo web. Las del SDK (raíz) lo excluyen: este paquete tiene
+# sus propias dependencias y se analiza en tool/build.sh.
+include: package:lints/recommended.yaml
+
+linter:
+  rules:
+    - always_declare_return_types
+    - prefer_final_locals
+    - prefer_single_quotes
+    - unawaited_futures

@@ -1,0 +1,16 @@
+{
+  "name": "@patio-delivery/nexus-payments",
+  "version": "0.7.0",
+  "description": "SDK de Nexus Payments para webs (React, Next.js…): la lógica del SDK Flutter compilada a JavaScript.",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "nexus-payments.js",
+    "nexus-payments.d.ts"
+  ],
+  "sideEffects": true,
+  "license": "UNLICENSED"
+}

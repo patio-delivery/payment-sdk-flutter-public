@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart' show HttpClientAdapter;
-import 'package:flutter/foundation.dart' show debugPrint;
+import '../log/sdk_log.dart';
 
 import '../card/card_options.dart';
 import '../card/card_terminal.dart';
@@ -254,7 +254,7 @@ class PaymentSdk {
       }
     }
     if (config.enableLogging) {
-      debugPrint('[PaymentSdk] card result not recorded for '
+      sdkLog('[PaymentSdk] card result not recorded for '
           '${payment.orderId}: $lastError');
     }
     return payment.withCharge(result, recorded: false);

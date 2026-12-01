@@ -1,10 +1,11 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import '../log/sdk_log.dart';
 
 import '../exceptions/payment_sdk_exception.dart';
 import 'card_terminal.dart';
+import 'connection_opened.dart';
 
 /// Charges through the local service (totem_bancard_pos) running on the
 /// device: `GET {bridgeUrl}/pago/{deviceId}/ctl/{amount}`. The service
@@ -331,16 +332,16 @@ Dio _terminalDio(HttpClientAdapter? adapter, bool enableLogging) {
   if (enableLogging) {
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) {
-        debugPrint('[PaymentSdk] POS --> ${options.method} ${options.uri}');
+        sdkLog('[PaymentSdk] POS --> ${options.method} ${options.uri}');
         handler.next(options);
       },
       onResponse: (response, handler) {
-        debugPrint('[PaymentSdk] POS <-- ${response.statusCode} '
+        sdkLog('[PaymentSdk] POS <-- ${response.statusCode} '
             '${response.requestOptions.uri}');
         handler.next(response);
       },
       onError: (error, handler) {
-        debugPrint('[PaymentSdk] POS <-- ${error.type.name} '
+        sdkLog('[PaymentSdk] POS <-- ${error.type.name} '
             '${error.requestOptions.uri}');
         handler.next(error);
       },
@@ -355,10 +356,12 @@ final _quick = Options(
 );
 
 /// The connection itself failed: nothing listening, no route to the IP or
-/// no answer to connect. Anything later means something took it.
+/// no answer to connect. Anything later means something took it, including
+/// a connection that opened and closed without answering: Dio reports that
+/// as a connection error too.
 bool _failedToConnect(DioException e) =>
     e.type == DioExceptionType.connectionTimeout ||
-    e.type == DioExceptionType.connectionError;
+    (e.type == DioExceptionType.connectionError && !connectionOpened(e.error));
 
 String _trimSlash(String url) {
   final value = url.trim();
@@ -371,9 +374,9 @@ String _trimSlash(String url) {
 CardTerminalException _terminalError(DioException e, {required String target}) {
   final status = e.response?.statusCode;
   return switch (e.type) {
-    DioExceptionType.connectionError ||
-    DioExceptionType.connectionTimeout =>
-      CardTerminalException(
+    // Only a connection that never opened is safe to retry: one that opened
+    // and closed without answering may have reached the POS.
+    _ when _failedToConnect(e) => CardTerminalException(
         'No se pudo conectar con $target',
         outcomeUnknown: false,
         cause: e,

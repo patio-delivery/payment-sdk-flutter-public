@@ -38,7 +38,7 @@ class PaymentSdkConfig {
   /// QR lifetime used when `generateQr` gets no `dueDate`.
   final Duration defaultQrExpiration;
 
-  /// Logs method, URL and status of each request with `debugPrint`.
+  /// Logs method, URL and status of each request with `debugPrint` (`print` in the web module).
   final bool enableLogging;
 
   static String _normalizeBaseUrl(String raw) {
