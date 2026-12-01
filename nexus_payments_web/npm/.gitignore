@@ -1,0 +1,4 @@
+# Se copian de ../dist y se empaquetan al publicar (tool/build.sh).
+nexus-payments.js
+nexus-payments.d.ts
+*.tgz

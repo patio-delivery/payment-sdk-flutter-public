@@ -46,7 +46,7 @@ API key. Nexus Payments es la fuente de verdad del estado de cada pago.
 | **Pago con tarjeta (POS)** | V2 y V3 pueden ofrecer "Tarjeta" en equipos con un POS Bancard (si tu app lo activa con el código del equipo): el cliente paga en el POS. |
 | **Modelos y errores** | `QrPayment`, `CashPayment`, `CardPayment`, `PaymentStatus`, `PaymentMethodInfo`, `PaymentVersion` y la jerarquía `PaymentSdkException`. |
 | **Widgets sueltos** | `PaymentQrView` (la imagen del QR) y `PaymentStatusView` (ícono y texto de un estado). |
-| **SDK web** (`nexus_payments_web/`) | La lógica del SDK compilada a un archivo JavaScript (`nexus-payments.js`) para webs React o Next.js: tu web dibuja y el SDK cobra. Ver [doc/WEB.md](doc/WEB.md). |
+| **SDK web** (`nexus_payments_web/`) | La lógica del SDK compilada a un archivo JavaScript (`nexus-payments.js`, también como paquete npm `@patio-delivery/nexus-payments`) para webs React o Next.js: tu web dibuja y el SDK cobra. Ver [doc/WEB.md](doc/WEB.md). |
 
 Depende solo de `dio` (HTTP) y `clock` (hora testeable). No usa librerías de
 QR, animación ni estado, así que no impone arquitectura a tu app.
@@ -220,8 +220,8 @@ pantalla.
 
 El SDK web se compila con `nexus_payments_web/tool/build.sh`. GitHub Actions
 corre el análisis, los tests y esa compilación en cada cambio (`ci.yml`) y,
-al crear un tag `v0.X.Y`, publica el release con `nexus-payments.js`
-(`release.yml`).
+al crear un tag `v0.X.Y`, publica el release con `nexus-payments.js` y el
+paquete npm (`release.yml`).
 
 ---
 

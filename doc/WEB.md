@@ -85,7 +85,13 @@ payment_sdk_flutter (un solo SDK)
 
 ## 5. Usarlo en tu web
 
-**1. Cargar el SDK** (una vez por página):
+**1. Cargar el SDK.** Con npm (recomendado; cómo instalarlo en 6):
+
+```ts
+const { NexusPayments } = await import("@patio-delivery/nexus-payments"); // solo en el navegador
+```
+
+O con un `<script>` (una vez por página), y después usas `window.NexusPayments`:
 
 ```ts
 const script = document.createElement("script");
@@ -96,7 +102,7 @@ document.head.append(script);
 **2. Crear el cliente y cobrar:**
 
 ```ts
-const nexus = window.NexusPayments!.create({
+const nexus = NexusPayments.create({
   baseUrl: `${location.origin}/nexus/api`, // tu servidor
   apiKey: "session",                       // la real la pone tu servidor
 });
@@ -132,7 +138,8 @@ y los tipos en `nexus-payments.d.ts`.
 ## 6. Versiones
 
 Cada versión del SDK (`v0.X.Y`) publica un GitHub Release con
-`nexus-payments.js` y `nexus-payments.d.ts`. La última siempre está en:
+`nexus-payments.js`, `nexus-payments.d.ts` y el paquete npm
+`patio-delivery-nexus-payments-0.X.Y.tgz`. La última siempre está en:
 
 ```text
 https://github.com/patio-delivery/payment-sdk-flutter-public/releases/latest/download/nexus-payments.js
@@ -140,9 +147,10 @@ https://github.com/patio-delivery/payment-sdk-flutter-public/releases/latest/dow
 
 | Situación | Qué hacer |
 |---|---|
+| Instalar con npm (versión fija, con tipos) | `npm install https://github.com/patio-delivery/payment-sdk-flutter-public/releases/download/v0.X.Y/patio-delivery-nexus-payments-0.X.Y.tgz` |
 | Usar siempre la última | Tu servidor descarga `releases/latest/download/nexus-payments.js` y lo sirve (por ejemplo en `/sdk/nexus-payments.js`) |
-| Fijar una versión | Descarga `releases/download/v0.X.Y/nexus-payments.js` |
-| Cambió la API del SDK | Copia el nuevo `nexus-payments.d.ts` a tu web |
-| Compilarlo tú | `nexus_payments_web/tool/build.sh` → `nexus_payments_web/dist/` |
+| Fijar una versión sin npm | Descarga `releases/download/v0.X.Y/nexus-payments.js` |
+| Cambió la API del SDK | Con npm, instala la versión nueva; sin npm, copia el nuevo `nexus-payments.d.ts` a tu web |
+| Compilarlo tú | `nexus_payments_web/tool/build.sh` → `nexus_payments_web/dist/` y `nexus_payments_web/npm/*.tgz` |
 
 `NexusPayments.version` dice qué versión está corriendo.

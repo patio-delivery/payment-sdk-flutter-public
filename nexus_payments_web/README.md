@@ -19,17 +19,35 @@ interfaz la dibuja la propia página.
 
 ```bash
 nexus_payments_web/tool/build.sh
-# → nexus_payments_web/dist/nexus-payments.js  (~270 KB)
+# → nexus_payments_web/dist/nexus-payments.js  (~290 KB)
 # → nexus_payments_web/dist/nexus-payments.d.ts (tipos TypeScript)
+# → nexus_payments_web/npm/patio-delivery-nexus-payments-<versión>.tgz (paquete npm)
 ```
 
-Requiere la versión de Flutter fijada con FVM en el repositorio (`.fvmrc`).
-`dist/` no se versiona: es el resultado de compilar.
+Requiere la versión de Flutter fijada con FVM en el repositorio (`.fvmrc`) y
+`npm`. `dist/` y el `.tgz` no se versionan: son el resultado de compilar.
 
-## Versiones: siempre la última
+## Instalar
 
 Cada tag del SDK (`v0.X.Y`) publica, con GitHub Actions, un Release con
-`nexus-payments.js` y `nexus-payments.d.ts`. La última versión siempre está en:
+`nexus-payments.js`, `nexus-payments.d.ts` y el paquete npm
+`@patio-delivery/nexus-payments` (`.tgz`) con la misma versión.
+
+**Con npm (recomendado).** Se instala desde la URL del release, sin cuenta de
+npm, y la versión queda fija en tu `package.json`:
+
+```bash
+npm install https://github.com/patio-delivery/payment-sdk-flutter-public/releases/download/v0.7.0/patio-delivery-nexus-payments-0.7.0.tgz
+```
+
+```ts
+// Solo en el navegador: import() dentro de código de cliente.
+const { NexusPayments } = await import("@patio-delivery/nexus-payments");
+```
+
+Los tipos vienen en el paquete.
+
+**Con un `<script>`.** La última versión siempre está en:
 
 ```text
 https://github.com/patio-delivery/payment-sdk-flutter-public/releases/latest/download/nexus-payments.js
@@ -37,8 +55,9 @@ https://github.com/patio-delivery/payment-sdk-flutter-public/releases/latest/dow
 
 GitHub no sirve ese archivo como script para el navegador, así que cada web
 lo descarga desde su servidor y lo entrega ella misma (conviene guardar una
-copia por si GitHub no responde). `NexusPayments.version` dice qué versión
-corre.
+copia por si GitHub no responde).
+
+En los dos casos, `NexusPayments.version` dice qué versión corre.
 
 ## Usar
 

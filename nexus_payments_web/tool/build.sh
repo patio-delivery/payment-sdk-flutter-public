@@ -28,5 +28,10 @@ $DART compile js -O2 --no-source-maps \
 rm -f dist/nexus-payments.js.deps
 cp nexus-payments.d.ts dist/
 
+# Paquete npm (@patio-delivery/nexus-payments) con la misma versión del SDK.
+cp dist/nexus-payments.js dist/nexus-payments.d.ts npm/
+(cd npm && npm version "$VERSION" --no-git-tag-version --allow-same-version >/dev/null && rm -f ./*.tgz && npm pack --silent >/dev/null)
+
 echo
 echo "Listo: $(pwd)/dist/nexus-payments.js v$VERSION ($(du -h dist/nexus-payments.js | cut -f1))"
+echo "Paquete npm: $(ls "$(pwd)"/npm/*.tgz)"

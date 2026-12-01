@@ -27,6 +27,9 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      # Opcional: con este secreto también se publica en npmjs.com.
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -74,6 +77,23 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             nexus_payments_web/dist/nexus-payments.js \
             nexus_payments_web/dist/nexus-payments.d.ts \
+            nexus_payments_web/npm/patio-delivery-nexus-payments-"${GITHUB_REF_NAME#v}".tgz \
             --title "$GITHUB_REF_NAME" \
             --notes-file notes.md \
             --latest
+
+      # El paquete npm (.tgz, lo arma tool/build.sh) ya va en el release: las
+      # webs lo instalan desde su URL sin cuenta de npm. Además, si existe el
+      # secreto NPM_TOKEN (organización patio-delivery en npmjs.com), se
+      # publica en el registro de npm.
+      - uses: actions/setup-node@v4
+        if: env.NPM_TOKEN != ''
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Publicar en npm
+        if: env.NPM_TOKEN != ''
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: cd nexus_payments_web/npm && npm publish --access public
